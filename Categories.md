@@ -87,6 +87,65 @@ But not `MORE PLUSHIES DEB £1000`
 ```
 This will match transactions whose description matches "VIRGIN MEDIA" or "BT"
 
+## Hiding categories
+Use `"hidden_on_cat_list": true` to hide a category from the categories list.  `"hidden_on_txn_list": true` to hide it from the transactions list.
 
 
+## Modifying the transaction month
+
+By default, all transactions will be considered in the month they were made (according to your bank).
+For example, if you pay rent on the 31st of April, the rent will show in the April statement. If you pay rent on the 1st of May, it will show in the May statement.
+Sometimes, you don't want to do this. For example, being paid at the end of the month and wanting your salary to count on the next month's statement. Or, in the rent case above, wanting to defend yourself against the possibility of the transaction ending up in the next month because the 31st was a weekend. Or maybe you want to count rent on the beginning of next month, together with your salary? (now that might be sensible). Or maybe I'm the only one who thinks this is useful.
+
+Either way, `txn_month_modifier` is your friend!
+Observe:
+
+```
+ {
+      "name": "Rent2",
+      "category_rules": {
+        "txn_type": {
+          "rules": [
+            ["=", "SO"]
+          ]
+        },
+        "txn_day": {
+          "rules": [
+            ["<", 15]
+          ]
+        }
+      },
+      "txn_month_modifier": -1,
+      "className": "cat-rent",
+      "id": "rent-bring-back",
+      "hidden_on_cat_list": true,
+      "hidden_on_txn_list": true
+    },
+```
+Now if rent comes in before the 15th (which means that it came out in the beginning of the month because the end of the month was a bank holiday), it'll count as the previous month.
+
+Or:
+
+```
+{
+      "name": "Main Income",
+      "category_rules": {
+        "txn_amount_credit": {
+          "rules": [
+            [">=", "DON'T BE NOSY"]
+          ]
+        },
+        "txn_desc": {
+          "rules": [
+            ["!~", "MY NAME"]
+          ]
+        }
+      },
+      "className": "cat-income",
+      "id": "main-income",
+      "txn_month_modifier": 1
+    },
+```
+
+Now your "main income" transactions will show on the next month's statement from the month they were made! (so the one from the 31st of April will show on May's statement)
 
